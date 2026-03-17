@@ -1,0 +1,4 @@
+My Approach is that;
+
+1.can_attend_all: Sort events by start time. If any event starts before the previous one ends, there's an overlap --> return False. Adjacent times (end == next start) are not overlaps per the constraint.
+2.min_rooms_required: Think of it like tracking how many events are "active" at any moment. Separate all start and end times, sort them, then sweep through: increment a counter on each start, decrement on each end. The peak counter value is the answer.

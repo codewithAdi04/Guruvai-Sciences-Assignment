@@ -1,0 +1,64 @@
+##Time & Space Complexity
+Function             Time                      Space
+LRUCache.get          O(1)                      O(1)
+
+LRUCache.put          O(1)                      O(n) -- stores n-nodes
+
+can_attend_all        O(n log n) -- sorting     O(n)
+
+min_rooms_required    O(n log n) -- sorting     O(n)
+
+
+##Trade-offs: HashMap + Doubly Linked List for LRU
+
+A HashMap alone gives O(1) lookup but can't track order efficiently
+A Linked List alone gives O(1) order updates but O(n) lookup
+Together: the map gives instant node access, and the list gives instant reordering — best of both worlds. A doubly linked list specifically is needed (vs singly linked) because removing a node requires updating its previous pointer, which we can't do in O(1) without a back-reference.
+
+Future Proofing: Assigning Room Names
+Maintain a pool of available room labels (e.g., ["Room A", "Room B", ...]). Use a min-heap that stores (end_time, room_name). For each new event (sorted by start), if the earliest-ending room is free, reassign it; otherwise, pop a new name from the pool.
+
+###code:
+
+import heapq
+
+def assign_rooms(events):
+    events.sort()
+    heap = []  
+    room_counter = 0
+    assignments = {}
+
+    for start, end in events:
+        if heap and heap[0][0] <= start:
+            end_time, room = heapq.heappop(heap)
+        else:
+            room_counter += 1
+            room = f"Room {chr(64 + room_counter)}"  
+        assignments[(start, end)] = room
+        heapq.heappush(heap, (end, room))
+    
+    return assignments
+
+
+##Concurrency: Making LRU Cache Thread-Safe
+The main risk is a race condition where two threads simultaneously modify the linked list or HashMap. Fixes:
+
+1. threading.Lock() — wrap get and put with a mutex lock. Simple but creates a bottleneck.
+2. threading.RLock() — reentrant lock if internal methods call each other.
+3. Read-Write Lock — allow multiple concurrent reads; exclusive lock only for writes (better throughput for read-heavy caches).
+
+##code
+import threading
+
+class ThreadSafeLRUCache(LRUCache):
+    def __init__(self, capacity):
+        super().__init__(capacity)
+        self.lock = threading.Lock()
+
+    def get(self, key):
+        with self.lock:
+            return super().get(key)
+
+    def put(self, key, value):
+        with self.lock:
+            return super().put(key, value)

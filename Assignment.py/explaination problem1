@@ -1,0 +1,9 @@
+Problem 1: LRU Cache Implementation
+
+My Approach is that;
+To achieve O(1) for both get and put, I combine two data structures:
+
+1) HashMap : gives O(1) key lookup
+2) Doubly Linked List : gives O(1) insertion/deletion at any position (since we have direct node references)
+
+The HashMap stores key --> node pairs. The linked list maintains usage order — most recent at the head, least recent at the tail. When we access or insert a key, we move its node to the head. When eviction is needed, we remove from the tail.
